@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Sistema de Gestión de Licitaciones{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h3 mb-3">
+            <i class="fas fa-dashboard me-2"></i>
+            Panel de Control
+        </h1>
+    </div>
+</div>
+
+<!-- Estadísticas -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">{{ stats.total_tenders }}</div>
+                <div class="stats-label">Licitaciones Activas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">{{ stats.total_products }}</div>
+                <div class="stats-label">Productos Registrados</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">${{ "{:,.2f}".format(stats.total_margin) }}</div>
+                <div class="stats-label">Margen Total</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <div class="stats-number">${{ "{:,.2f}".format(stats.total_revenue) }}</div>
+                <div class="stats-label">Ingresos Totales</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Acciones Rápidas -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-bolt me-2"></i>
+                Acciones Rápidas
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="/tenders" class="btn btn-primary w-100">
+                            <i class="fas fa-list me-2"></i>
+                            Ver Licitaciones
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/products" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-box me-2"></i>
+                            Ver Productos
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/sync" class="btn btn-outline-success w-100">
+                            <i class="fas fa-sync me-2"></i>
+                            Sincronizar Datos
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="/api/tenders" class="btn btn-outline-info w-100" target="_blank">
+                            <i class="fas fa-code me-2"></i>
+                            API Tenders
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Licitaciones Recientes -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-clock me-2"></i>
+                    Licitaciones Recientes (con productos)
+                </span>
+                <a href="/tenders" class="btn btn-sm btn-outline-primary">
+                    Ver Todas
+                </a>
+            </div>
+            <div class="card-body">
+                {% if tenders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>Fecha de Adjudicación</th>
+                                <th>Descripción</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tender in tenders %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-primary">{{ tender.id }}</span>
+                                </td>
+                                <td>
+                                    <strong>{{ tender.client }}</strong>
+                                </td>
+                                <td>
+                                    {{ tender.award_date.strftime('%d/%m/%Y') }}
+                                </td>
+                                <td>
+                                    {% if tender.description %}
+                                        {{ tender.description[:50] }}{% if tender.description|length > 50 %}...{% endif %}
+                                    {% else %}
+                                        <span class="text-muted">Sin descripción</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="/tenders/{{ tender.id }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye me-1"></i>
+                                        Ver Detalle
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No hay licitaciones con productos registradas</p>
+                    <a href="/sync" class="btn btn-primary">
+                        <i class="fas fa-sync me-2"></i>
+                        Sincronizar Datos
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

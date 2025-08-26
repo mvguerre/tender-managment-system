@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Licitaciones - Sistema de Gestión de Licitaciones{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h3 mb-3">
+            <i class="fas fa-list me-2"></i>
+            Licitaciones
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-gavel me-2"></i>
+                Lista de Licitaciones
+            </div>
+            <div class="card-body">
+                {% if tenders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>Fecha de Adjudicación</th>
+                                <th>Productos</th>
+                                <th>Ingresos</th>
+                                <th>Margen</th>
+                                <th>Margen %</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for summary in tenders %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-primary">{{ summary.tender.id }}</span>
+                                </td>
+                                <td>
+                                    <strong>{{ summary.tender.client }}</strong>
+                                    {% if summary.tender.description %}
+                                    <br>
+                                    <small class="text-muted">{{ summary.tender.description[:50] }}{% if summary.tender.description|length > 50 %}...{% endif %}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ summary.tender.award_date.strftime('%d/%m/%Y') }}
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ summary.order_count }}</span>
+                                    productos
+                                </td>
+                                <td>
+                                    <strong>${{ "{:,.2f}".format(summary.total_revenue) }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge {% if summary.total_margin > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                        ${{ "{:,.2f}".format(summary.total_margin) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if summary.total_revenue > 0 %}
+                                        {% set margin_percentage = (summary.total_margin / summary.total_revenue * 100) %}
+                                        <span class="badge {% if margin_percentage > 20 %}bg-success{% elif margin_percentage > 10 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ "{:.1f}".format(margin_percentage) }}%
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">0%</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="/tenders/{{ summary.tender.id }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye me-1"></i>
+                                        Ver Detalle
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Resumen de Totales -->
+                <div class="row mt-4">
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">Total Licitaciones</h5>
+                                <p class="card-text h4 text-primary">{{ tenders|length }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">Ingresos Totales</h5>
+                                <p class="card-text h4 text-success">
+                                    ${{ "{:,.2f}".format(tenders|sum(attribute='total_revenue')) }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">Margen Total</h5>
+                                <p class="card-text h4 text-info">
+                                    ${{ "{:,.2f}".format(tenders|sum(attribute='total_margin')) }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">Margen Promedio</h5>
+                                {% set total_revenue = tenders|sum(attribute='total_revenue') %}
+                                {% set total_margin = tenders|sum(attribute='total_margin') %}
+                                {% if total_revenue > 0 %}
+                                    {% set avg_margin = (total_margin / total_revenue * 100) %}
+                                    <p class="card-text h4 text-warning">{{ "{:.1f}".format(avg_margin) }}%</p>
+                                {% else %}
+                                    <p class="card-text h4 text-secondary">0%</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No hay licitaciones registradas</h4>
+                    <p class="text-muted">Sincroniza los datos para ver las licitaciones disponibles</p>
+                    <a href="/sync" class="btn btn-primary">
+                        <i class="fas fa-sync me-2"></i>
+                        Sincronizar Datos
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

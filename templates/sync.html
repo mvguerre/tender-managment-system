@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Sincronizar Datos - Sistema de Gestión de Licitaciones{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h3 mb-3">
+            <i class="fas fa-sync me-2"></i>
+            Sincronizar Datos
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-download me-2"></i>
+                Sincronización de Datos
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">
+                    Esta función descarga los datos desde los endpoints externos y los carga en la base de datos local.
+                    Los datos incluyen licitaciones, productos y órdenes.
+                </p>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Endpoints de datos:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li><strong>Licitaciones:</strong> https://kaiken.up.railway.app/webhook/tender-sample</li>
+                        <li><strong>Productos:</strong> https://kaiken.up.railway.app/webhook/product-sample</li>
+                        <li><strong>Órdenes:</strong> https://kaiken.up.railway.app/webhook/order-sample</li>
+                    </ul>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button id="syncBtn" class="btn btn-primary btn-lg" onclick="syncData()">
+                        <i class="fas fa-sync me-2"></i>
+                        Iniciar Sincronización
+                    </button>
+                </div>
+                
+                <div id="syncStatus" class="mt-4" style="display: none;">
+                    <div class="progress mb-3">
+                        <div id="syncProgress" class="progress-bar progress-bar-striped progress-bar-animated" 
+                             role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <div id="syncMessage" class="text-center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle me-2"></i>
+                Información
+            </div>
+            <div class="card-body">
+                <h6>¿Qué hace la sincronización?</h6>
+                <ul class="small text-muted">
+                    <li>Descarga datos desde los endpoints externos</li>
+                    <li>Valida la integridad de los datos</li>
+                    <li>Inserta o actualiza registros en la base de datos</li>
+                    <li>Mantiene la consistencia de las relaciones</li>
+                </ul>
+                
+                <hr>
+                
+                <h6>Datos que se sincronizan:</h6>
+                <ul class="small text-muted">
+                    <li><strong>Licitaciones:</strong> Información de clientes y fechas</li>
+                    <li><strong>Productos:</strong> Catálogo con precios y costos</li>
+                    <li><strong>Órdenes:</strong> Detalle de productos por licitación</li>
+                </ul>
+                
+                <hr>
+                
+                <h6>Validaciones:</h6>
+                <ul class="small text-muted">
+                    <li>Precio de venta > Costo</li>
+                    <li>Cantidades positivas</li>
+                    <li>Relaciones entre entidades</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function syncData() {
+    const syncBtn = document.getElementById('syncBtn');
+    const syncStatus = document.getElementById('syncStatus');
+    const syncProgress = document.getElementById('syncProgress');
+    const syncMessage = document.getElementById('syncMessage');
+    
+    // Deshabilitar botón y mostrar progreso
+    syncBtn.disabled = true;
+    syncBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Sincronizando...';
+    syncStatus.style.display = 'block';
+    syncProgress.style.width = '0%';
+    syncMessage.innerHTML = '<i class="fas fa-clock me-2"></i>Iniciando sincronización...';
+    
+    // Simular progreso
+    let progress = 0;
+    const progressInterval = setInterval(() => {
+        progress += Math.random() * 15;
+        if (progress > 90) progress = 90;
+        syncProgress.style.width = progress + '%';
+    }, 500);
+    
+    // Realizar la petición
+    fetch('/api/sync', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        clearInterval(progressInterval);
+        syncProgress.style.width = '100%';
+        
+        if (data.success) {
+            syncMessage.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle me-2"></i>Sincronización completada exitosamente</div>';
+            syncBtn.innerHTML = '<i class="fas fa-check me-2"></i>Sincronización Completada';
+            
+            // Redirigir después de 2 segundos
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 2000);
+        } else {
+            syncMessage.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>Error en la sincronización: ' + (data.message || 'Error desconocido') + '</div>';
+            syncBtn.disabled = false;
+            syncBtn.innerHTML = '<i class="fas fa-sync me-2"></i>Reintentar Sincronización';
+        }
+    })
+    .catch(error => {
+        clearInterval(progressInterval);
+        syncProgress.style.width = '100%';
+        syncMessage.innerHTML = '<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>Error de conexión: ' + error.message + '</div>';
+        syncBtn.disabled = false;
+        syncBtn.innerHTML = '<i class="fas fa-sync me-2"></i>Reintentar Sincronización';
+    });
+}
+</script>
+{% endblock %}
